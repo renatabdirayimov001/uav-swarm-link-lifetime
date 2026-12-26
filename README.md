@@ -4,6 +4,21 @@ Code, results and trained models for the paper:
 
 > R. Abdirayimov et al., "Learning-Based Residual Link Lifetime Prediction for UAV Swarms under Shadowed Air-to-Air Channels: Simulator, Dataset and Benchmark," submitted to *Drones* (MDPI), 2026.
 
+## Version 2.3 (code v7): packet-level evaluation in ns-3
+
+Adds the folder `packet_level/`: export of the test episodes and predictions, the ns-3.44 scenario (OLSR, AODV and
+predictor-aware routing), run and aggregation scripts, a Kaggle notebook and the results (1056 runs) in
+`packet_level/results/`. The simulator, the dataset, the predictors and all earlier results are unchanged.
+See `packet_level/README.md`.
+
+| File | Content |
+|---|---|
+| `packet_level/results/pkt_results.csv` | One row per run (episode, mobility model, swarm size, routing variant) |
+| `packet_level/results/summary.csv` | Mean and 95% confidence interval per scenario, mobility model and variant |
+| `packet_level/results/paired.csv` | Paired differences with respect to OLSR, PAR without lifetime and PAR with the LET |
+
+In the CSV files, `stale_route_frac` and `route_changes` are recorded for PAR only (0 for OLSR and AODV means not recorded).
+
 ## Version 2.2 (code v6) — used for the analyses added in the third revision
 
 Backward compatible: with the default settings the simulator generates exactly the same episodes as v2.0/v2.1
