@@ -9,7 +9,7 @@ plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.rig
 INK, MUTED = "#2b2b29", "#6b6a64"
 CAT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6"]
 OUT = sys.argv[1] if len(sys.argv) > 1 else "figs_v3/"
-E1 = sys.argv[2] if len(sys.argv) > 2 else "/home/claude/exp1_run/results_exp1.csv"
+E1 = sys.argv[2] if len(sys.argv) > 2 else "results_exp1.csv"
 import os; os.makedirs(OUT, exist_ok=True)
 
 # Fig 1: link graph snapshots at t = 60 s
