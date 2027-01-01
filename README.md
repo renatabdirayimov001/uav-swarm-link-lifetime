@@ -145,6 +145,16 @@ Version 1.0 fixed two issues found in an internal code audit of the first upload
 | `results_gbt.csv` | Per-episode results of the GBT and SNR-trend baselines (incl. censoring-aware metrics) |
 | `fig_*.pdf` | Figures used in the paper |
 
+## Version 2.4: additional experiments of the major revision
+
+| File | Content |
+|---|---|
+| `run_v7.py` | ST-GNN and MLP with spatial shadowing, baselines DeepHit, KF-LSTM and LSTM-LET, retraining at 4 dB (GPU) |
+| `packet_level/closed_loop.h`, `cl_export.py`, `run_closed.py` | Closed-loop ns-3 evaluation: predictions from frames received in ns-3, signalling on the air, parameter study on validation episodes |
+| `packet_level/results/closed_*.csv` | Per-run closed-loop results; `closed_results_let_control.csv`: LET with the weighted link cost |
+| `real_traj.py`, `real_traj/` | Predictors on recorded trajectories of a real 30-UAV swarm (Vasarhelyi et al. 2018, doi:10.5061/dryad.mq85r61, CC0) with the simulated channel |
+| `analysis_v7.py`, `results_v7/` | Signed errors, event and route metrics over three seeds, per-episode results, checkpoints |
+
 ## Reproducing the results
 
 1. Open a notebook in Google Colab (*File → Upload notebook*).

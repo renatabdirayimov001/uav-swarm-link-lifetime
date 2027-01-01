@@ -106,6 +106,7 @@ static inline bool LinkUpLS(int slot, int i, int j)  // large-scale SNR above th
     return PT_DBM - g_loss[(size_t)slot * M + g_pidx[i][j]] - NOISE_DBM >= SNR_TH;
 }
 
+#include "closed_loop.h"
 // ------------------------------------------------------------------ globals
 static NodeContainer g_nodes;
 static Ptr<MatrixPropagationLossModel> g_matrix;
@@ -121,7 +122,9 @@ static std::vector<std::map<int, int>> g_nextHop; // current next hop per (node,
 static std::set<int> g_dests;                     // flow destinations (routes are installed for these)
 static std::vector<std::pair<int, int>> g_flows;   // (source, destination)
 static std::string g_metric = "lcsp";
-static double g_delta = 5.0, g_penalty = 2.0;
+static double g_delta = 5.0, g_penalty = 2.0, g_beta = 5.0;
+static ClosedLoop g_cl;
+static std::map<uint32_t, int> g_mac2id;
 
 // per-slot update of the large-scale loss matrix
 static void UpdateChannel(int slot)
@@ -173,7 +176,7 @@ static void ComputeRoutes(int i, double now, int slot)
         auto it = g_ip2id.find(lt.neighborIfaceAddr.Get());
         if (it == g_ip2id.end()) continue;
         int j = it->second;
-        double w = std::max(0.05, (double)Pred(slot, i, j));
+        double w = g_cl.on ? g_cl.Own(i, j, now) : std::max(0.05, (double)Pred(slot, i, j));
         addEdge(i, j, w);
     }
     // two-hop links from the Hello messages: prediction at the reception time of the Hello, aged
@@ -182,7 +185,8 @@ static void ComputeRoutes(int i, double now, int slot)
         auto a = g_ip2id.find(th.neighborMainAddr.Get()), b = g_ip2id.find(th.twoHopNeighborAddr.Get());
         if (a == g_ip2id.end() || b == g_ip2id.end() || b->second == i) continue;
         double trx = std::max(0.0, th.expirationTime.GetSeconds() - g_nbHold);
-        double w = std::max(0.05, Pred(Slot(trx), a->second, b->second) - (now - trx));
+        double w = g_cl.on ? g_cl.Adv(a->second, b->second, trx, now)
+                           : std::max(0.05, Pred(Slot(trx), a->second, b->second) - (now - trx));
         addEdge(a->second, b->second, w);
         addEdge(b->second, a->second, w);
     }
@@ -192,7 +196,7 @@ static void ComputeRoutes(int i, double now, int slot)
         auto a = g_ip2id.find(tt.lastAddr.Get()), b = g_ip2id.find(tt.destAddr.Get());
         if (a == g_ip2id.end() || b == g_ip2id.end()) continue;
         double trx = std::max(0.0, tt.expirationTime.GetSeconds() - g_tcHold);
-        double w = Pred(Slot(trx), a->second, b->second) - (now - trx);
+        double w = g_cl.on ? g_cl.Adv(a->second, b->second, trx, now) : Pred(Slot(trx), a->second, b->second) - (now - trx);
         w = std::max(0.05, w);
         addEdge(a->second, b->second, w);
         addEdge(b->second, a->second, w);
@@ -208,7 +212,13 @@ static void ComputeRoutes(int i, double now, int slot)
     auto key = [&](double c, double bwv) {   // smaller is better
         return wsp ? std::make_pair(-q(bwv), c) : std::make_pair(c, -bwv);
     };
-    auto linkCost = [&](double w) { return 1.0 + (!wsp && w < g_delta ? g_penalty : 0.0); };
+    //  inv:  every link costs 1 + BETA / lifetime (lifetime limited to >= 0.5 s), so the whole range of the
+    //        prediction is used instead of one threshold; ties -> larger bottleneck.
+    const bool inv = (g_metric == "inv");
+    auto linkCost = [&](double w) {
+        if (inv) return 1.0 + g_beta / std::max(0.5, w);
+        return 1.0 + (!wsp && w < g_delta ? g_penalty : 0.0);
+    };
     Ptr<Ipv4StaticRouting> sr = GetStatic(g_nodes.Get(i));
     for (int d : g_dests)
     {
@@ -292,6 +302,20 @@ static void Ipv4Tx(Ptr<const Packet> p, Ptr<Ipv4> ipv4, uint32_t iface)
     UdpHeader uh;
     c->PeekHeader(uh);
     uint16_t dp = uh.GetDestinationPort();
+    if (g_cl.on && dp == 698)
+    {   // link entries of the TC messages sent by this node: one lifetime byte each, sent with its next extension frame
+        c->RemoveHeader(uh);
+        olsr::PacketHeader ph; c->RemoveHeader(ph);
+        uint32_t left = ph.GetPacketLength() - ph.GetSerializedSize();
+        while (left > 0)
+        {
+            olsr::MessageHeader mh; uint32_t n = c->RemoveHeader(mh);
+            if (n == 0 || n > left) break;
+            left -= n;
+            if (mh.GetMessageType() == olsr::MessageHeader::TC_MESSAGE)
+                g_cl.u[ipv4->GetObject<Node>()->GetId()].tcEntries += mh.GetTc().neighborAddresses.size();
+        }
+    }
     if (dp == 698 || dp == 654) { g_ctrlPkts++; g_ctrlBytes += p->GetSize(); }
     else if (dp == 9999) { g_extPkts++; g_extBytes += p->GetSize(); }
 }
@@ -318,6 +342,49 @@ static void SendExt(Ptr<Socket> s, uint32_t bytes, double interval, double stop)
         Simulator::Schedule(Seconds(interval), &SendExt, s, bytes, interval, stop);
 }
 
+// ---- closed loop: extension frames that are really sent and received
+class ExtTag : public Tag
+{
+  public:
+    static TypeId GetTypeId() { static TypeId t = TypeId("ExtTag").SetParent<Tag>().AddConstructor<ExtTag>(); return t; }
+    TypeId GetInstanceTypeId() const override { return GetTypeId(); }
+    uint32_t GetSerializedSize() const override { return 8; }
+    void Serialize(TagBuffer b) const override { b.WriteU32(id); b.WriteU32(slot); }
+    void Deserialize(TagBuffer b) override { id = b.ReadU32(); slot = b.ReadU32(); }
+    void Print(std::ostream& o) const override { o << id << ":" << slot; }
+    uint32_t id = 0, slot = 0;
+};
+static std::vector<ClosedLoop::Msg> g_onAir;      // content of the frame last sent by each UAV
+static Ptr<UniformRandomVariable> g_jit;
+
+static void ClSend(int i, Ptr<Socket> s, int slot)
+{
+    g_onAir[i] = g_cl.Make(i, slot);
+    Ptr<Packet> p = Create<Packet>(g_cl.Bytes(i));
+    ExtTag t; t.id = i; t.slot = slot; p->AddPacketTag(t);
+    s->Send(p); g_cl.txCount++;
+}
+static void ClSniff(int i, Ptr<const Packet> p, uint16_t, WifiTxVector, MpduInfo, SignalNoiseDbm sn, uint16_t)
+{
+    ExtTag t;
+    if (!p->PeekPacketTag(t) || (int)t.id == i) return;
+    if (g_onAir[t.id].slot != (int)t.slot || (int)t.slot != Slot(Simulator::Now().GetSeconds())) return;
+    g_cl.Receive(i, t.id, g_onAir[t.id], (double)sn.signal - NOISE_DBM);
+}
+static void ClStep(int slot)
+{
+    double now = Simulator::Now().GetSeconds();
+    auto truth = [&](int i, int j) { return (double)Pred(slot, i, j); };
+    for (int i = 0; i < N; i++) g_cl.Step(i, slot, now, truth);
+}
+static void ClSlot(int slot, std::vector<Ptr<Socket>> socks)
+{
+    // slots are aligned by GNSS time; frames are spread over the first 100 ms, prediction starts at 120 ms
+    for (int i = 0; i < N; i++) Simulator::Schedule(Seconds(g_jit->GetValue(0.0, 0.1)), &ClSend, i, socks[i], slot);
+    Simulator::Schedule(Seconds(0.12 + g_latency), &ClStep, slot);
+    if (slot + 1 < T) Simulator::Schedule(Seconds(DT), &ClSlot, slot + 1, socks);
+}
+
 int main(int argc, char* argv[])
 {
     std::string trace, proto = "olsr", pred = "", out = "pkt_results.csv";
@@ -342,6 +409,11 @@ int main(int argc, char* argv[])
     cmd.AddValue("update", "PAR route recomputation period [s]", g_update);
     cmd.AddValue("hello", "Hello interval [s]", helloInt);
     cmd.AddValue("tc", "OLSR TC interval [s]", tcInt);
+    bool closed = false; std::string models, dumpF;
+    cmd.AddValue("beta", "inv metric: link cost = 1 + beta / lifetime [s]", g_beta);
+    cmd.AddValue("closed", "closed loop: predict from the Hello extension frames received in ns-3", closed);
+    cmd.AddValue("models", "folder with gbt_<mobility>.bin / gnn_<mobility>.bin (closed loop), prefix up to _", models);
+    cmd.AddValue("dump", "write a sample of GBT inputs and outputs (test)", dumpF);
     cmd.AddValue("out", "CSV file (a row is appended)", out);
     cmd.Parse(argc, argv);
     NS_ABORT_MSG_IF(trace.empty(), "--trace is required");
@@ -350,8 +422,22 @@ int main(int argc, char* argv[])
 
     RngSeedManager::SetSeed(12345);
     RngSeedManager::SetRun(seed);
-    ReadTrace(trace, proto == "pred" ? pred : "");
+    ReadTrace(trace, proto == "pred" ? (closed ? "Oracle" : pred) : "");
     g_latency = latencyMs / 1000.0;
+    if (proto == "pred" && closed)
+    {
+        g_cl.on = true; g_cl.N = N; g_cl.dt = DT; g_cl.kind = pred; g_cl.snrTh = SNR_TH; g_cl.u.resize(N);
+        g_onAir.resize(N);
+        double pl0 = 20 * std::log10(4 * M_PI * 2.4e9 / 3e8);
+        g_cl.range = std::pow(10.0, (PT_DBM - NOISE_DBM - SNR_TH - pl0) / 22.0);
+        g_cl.posObs = ReadBin(trace + "/pos_obs.bin", (size_t)T * N * 3);
+        g_cl.velObs = ReadBin(trace + "/vel_obs.bin", (size_t)T * N * 3);
+        std::string mobn = trace.substr(0, trace.rfind("_ep")); mobn = mobn.substr(mobn.rfind('_') + 1);
+        if (pred == "GBT") g_cl.gbt.Load(models + "/gbt_" + mobn + ".bin");
+        if (pred == "StaticGNN") g_cl.gnn.Load(models + "/gnn_" + mobn + ".bin");
+        if (!dumpF.empty()) { g_cl.dump.open(dumpF); g_cl.dump.precision(9); }
+        extBytes = 0;
+    }
     g_tcHold = 3.0 * tcInt;
     g_nbHold = 3.0 * helloInt;
     double stop = T * DT;
@@ -479,6 +565,25 @@ int main(int argc, char* argv[])
         }
     }
 
+    if (g_cl.on)
+    {
+        g_jit = CreateObject<UniformRandomVariable>();
+        std::vector<Ptr<Socket>> socks;
+        for (int i = 0; i < N; i++)
+        {
+            Ptr<Socket> s = Socket::CreateSocket(g_nodes.Get(i), UdpSocketFactory::GetTypeId());
+            s->SetAllowBroadcast(true);
+            s->Bind();
+            s->BindToNetDevice(devs.Get(i));
+            s->Connect(InetSocketAddress(Ipv4Address::GetBroadcast(), 9999));
+            socks.push_back(s);
+            DynamicCast<WifiNetDevice>(devs.Get(i))->GetPhy()->TraceConnectWithoutContext("MonitorSnifferRx", MakeBoundCallback(&ClSniff, i));
+        }
+        if (pred != "None") Simulator::Schedule(Seconds(1e-4), &ClSlot, 0, socks);
+        else for (int i = 0; i < N; i++) g_cl.on = false;             // hop-count control: no extension, constant lifetime
+        if (pred == "None") g_pred.assign((size_t)T * M, 60.0f);
+    }
+
     // channel and route updates
     Simulator::Schedule(Seconds(0.0), &UpdateChannel, 0);
     if (proto == "pred") Simulator::Schedule(Seconds(g_latency + 1e-6), &RouteUpdate);
@@ -545,7 +650,7 @@ int main(int argc, char* argv[])
         o << "trace,proto,pred,seed,flows,rate,size,latency_ms,ext_bytes,offered,offered_conn,tx,rx,"
              "delivery_ratio,delivery_ratio_conn,PDR_ip,delay_ms,hops,throughput_kbps,"
              "ctrl_pkts,ctrl_kbps,ext_pkts,ext_kbps,overhead_kbps,norm_overhead,mac_final_fail,route_changes,"
-             "stale_route_frac,metric,ext_mode,wall_s\n";
+             "stale_route_frac,metric,ext_mode,wall_s,closed,delta,penalty,beta,ext_rx,cl_mae,cl_bias\n";
     std::string tname = trace.substr(trace.find_last_of('/') + 1);
     if (proto == "pred" && extBytes > 0 && extMode == "piggyback")
     {
@@ -555,7 +660,7 @@ int main(int argc, char* argv[])
     }
     // advertised lifetimes: PAR needs one quantised byte per 4-byte neighbour address in Hello and TC messages;
     // a quarter of the control bytes is an upper bound (counted, not transmitted)
-    if (proto == "pred" && pred != "None") g_extBytes += g_ctrlBytes / 4;
+    if (proto == "pred" && pred != "None" && !g_cl.on) g_extBytes += g_ctrlBytes / 4;
     double ovh = (g_ctrlBytes + g_extBytes) * 8.0 / 1000.0 / stop;
     o << tname << "," << proto << "," << (proto == "pred" ? pred : "-") << "," << seed << "," << flows << ","
       << rate << "," << size << "," << latencyMs << "," << extBytes << "," << offered << "," << offeredConn << ","
@@ -565,7 +670,9 @@ int main(int argc, char* argv[])
       << g_ctrlBytes * 8.0 / 1000.0 / stop << "," << g_extPkts << "," << g_extBytes * 8.0 / 1000.0 / stop << ","
       << ovh << "," << (rx ? (double)(g_ctrlPkts + g_extPkts) / rx : 0) << "," << g_macFinalFail << ","
       << g_routeChanges << "," << (g_routedSlots ? (double)g_staleRouteSlots / g_routedSlots : 0) << ","
-      << (proto == "pred" ? g_metric : "-") << "," << (proto == "pred" ? extMode : "-") << "," << wall << "\n";
+      << (proto == "pred" ? g_metric : "-") << "," << (proto == "pred" ? extMode : "-") << "," << wall << ","
+      << closed << "," << g_delta << "," << g_penalty << "," << g_beta << "," << g_cl.rxCount << ","
+      << (g_cl.nErr ? g_cl.absErr / g_cl.nErr : 0) << "," << (g_cl.nErr ? g_cl.bias / g_cl.nErr : 0) << "\n";
     std::cout << tname << " " << proto << " " << pred << " DR_conn=" << (offeredConn ? (double)rx / offeredConn : 0)
               << " PDR_ip=" << (tx ? (double)rx / tx : 0)
               << " delay_ms=" << (rx ? 1000.0 * delaySum / rx : 0) << " overhead_kbps=" << ovh

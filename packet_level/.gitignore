@@ -2,3 +2,5 @@ traces/
 fanet_pkt
 __pycache__/
 *.part_*
+
+traces_cl/

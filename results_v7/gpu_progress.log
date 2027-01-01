@@ -1,0 +1,160 @@
+2026-12-31 06:13:36 run_v7 spatial | device cuda | out out_v7
+2026-12-31 06:13:36 run_v7 std4 | device cuda | out out_v7
+2026-12-31 06:13:36 === spatial / rpgm: 15 neural runs ===
+2026-12-31 06:13:36 === std4 / rpgm: 18 neural runs + references ===
+2026-12-31 06:14:17   episodes std4/rpgm generated in 41 s
+2026-12-31 06:14:29   episodes spatial/rpgm generated in 53 s
+2026-12-31 06:27:50   std4/rpgm analytical done
+2026-12-31 06:29:19   std4/rpgm GBT s0 done
+2026-12-31 06:29:19   spatial/rpgm MLP s0 done in 0.8 min (val MAE 13.312)
+2026-12-31 06:30:51   std4/rpgm GBT s1 done
+2026-12-31 06:31:56   spatial/rpgm STGNN s0 done in 2.6 min (val MAE 13.861)
+2026-12-31 06:31:58   std4/rpgm GBT s2 done
+2026-12-31 06:33:15   spatial_rpgm_DeepHit_s0 done in 1.3 min (val 12.297)
+2026-12-31 06:36:48   std4/rpgm StaticGNN s0 done in 1.1 min (val MAE 8.712)
+2026-12-31 06:36:50   spatial_rpgm_KF-LSTM_s0 done in 3.6 min (val 12.749)
+2026-12-31 06:37:50   std4/rpgm StaticGNN-noagg s0 done in 1.0 min (val MAE 8.855)
+2026-12-31 06:38:29   std4/rpgm MLP s0 done in 0.7 min (val MAE 9.123)
+2026-12-31 06:40:59   std4/rpgm STGNN s0 done in 2.5 min (val MAE 9.055)
+2026-12-31 06:41:32   spatial_rpgm_LSTM-LET_s0 done in 4.7 min (val 1.046)
+2026-12-31 06:42:05   spatial/rpgm MLP s1 done in 0.6 min (val MAE 13.467)
+2026-12-31 06:44:17   spatial/rpgm STGNN s1 done in 2.2 min (val MAE 13.220)
+2026-12-31 06:44:36   std4/rpgm LSTM s0 done in 3.6 min (val MAE 8.968)
+2026-12-31 06:45:10   spatial_rpgm_DeepHit_s1 done in 0.9 min (val 11.996)
+2026-12-31 06:45:56   std4_rpgm_DeepHit_s0 done in 1.3 min (val 8.758)
+2026-12-31 06:46:51   std4/rpgm StaticGNN s1 done in 0.9 min (val MAE 9.207)
+2026-12-31 06:47:47   std4/rpgm StaticGNN-noagg s1 done in 0.9 min (val MAE 9.157)
+2026-12-31 06:48:24   std4/rpgm MLP s1 done in 0.6 min (val MAE 9.236)
+2026-12-31 06:49:52   spatial_rpgm_KF-LSTM_s1 done in 4.7 min (val 13.334)
+2026-12-31 06:50:39   std4/rpgm STGNN s1 done in 2.2 min (val MAE 9.172)
+2026-12-31 06:56:08   std4/rpgm LSTM s1 done in 5.5 min (val MAE 9.092)
+2026-12-31 06:57:06   std4_rpgm_DeepHit_s1 done in 1.0 min (val 8.813)
+2026-12-31 06:58:19   std4/rpgm StaticGNN s2 done in 1.2 min (val MAE 9.121)
+2026-12-31 06:59:32   std4/rpgm StaticGNN-noagg s2 done in 1.2 min (val MAE 9.047)
+2026-12-31 07:00:08   std4/rpgm MLP s2 done in 0.6 min (val MAE 9.115)
+2026-12-31 07:01:37   spatial_rpgm_LSTM-LET_s1 done in 11.8 min (val 0.776)
+2026-12-31 07:02:11   spatial/rpgm MLP s2 done in 0.6 min (val MAE 13.483)
+2026-12-31 07:03:09   std4/rpgm STGNN s2 done in 3.0 min (val MAE 9.302)
+2026-12-31 07:04:23   spatial/rpgm STGNN s2 done in 2.2 min (val MAE 13.741)
+2026-12-31 07:05:25   spatial_rpgm_DeepHit_s2 done in 1.0 min (val 12.444)
+2026-12-31 07:06:24   std4/rpgm LSTM s2 done in 3.2 min (val MAE 9.114)
+2026-12-31 07:07:23   std4_rpgm_DeepHit_s2 done in 1.0 min (val 8.870)
+2026-12-31 07:07:23 === std4 / gm: 18 neural runs + references ===
+2026-12-31 07:07:58   episodes std4/gm generated in 35 s
+2026-12-31 07:09:46   spatial_rpgm_KF-LSTM_s2 done in 4.4 min (val 13.231)
+2026-12-31 07:17:04   spatial_rpgm_LSTM-LET_s2 done in 7.3 min (val 0.827)
+2026-12-31 07:17:04 === spatial / gm: 15 neural runs ===
+2026-12-31 07:17:49   episodes spatial/gm generated in 45 s
+2026-12-31 07:21:02   std4/gm analytical done
+2026-12-31 07:21:58   std4/gm GBT s0 done
+2026-12-31 07:22:48   std4/gm GBT s1 done
+2026-12-31 07:23:37   std4/gm GBT s2 done
+2026-12-31 07:28:21   std4/gm StaticGNN s0 done in 1.1 min (val MAE 5.333)
+2026-12-31 07:29:37   std4/gm StaticGNN-noagg s0 done in 1.3 min (val MAE 5.321)
+2026-12-31 07:30:05   std4/gm MLP s0 done in 0.5 min (val MAE 5.328)
+2026-12-31 07:32:09   spatial/gm MLP s0 done in 0.4 min (val MAE 7.226)
+2026-12-31 07:32:32   std4/gm STGNN s0 done in 2.4 min (val MAE 5.276)
+2026-12-31 07:34:33   spatial/gm STGNN s0 done in 2.4 min (val MAE 7.120)
+2026-12-31 07:35:43   spatial_gm_DeepHit_s0 done in 1.2 min (val 7.930)
+2026-12-31 07:37:10   std4/gm LSTM s0 done in 4.6 min (val MAE 5.263)
+2026-12-31 07:38:29   std4_gm_DeepHit_s0 done in 1.3 min (val 6.117)
+2026-12-31 07:39:37   spatial_gm_KF-LSTM_s0 done in 3.9 min (val 7.102)
+2026-12-31 07:39:52   std4/gm StaticGNN s1 done in 1.4 min (val MAE 5.342)
+2026-12-31 07:41:33   std4/gm StaticGNN-noagg s1 done in 1.7 min (val MAE 5.309)
+2026-12-31 07:42:09   std4/gm MLP s1 done in 0.6 min (val MAE 5.347)
+2026-12-31 07:44:35   std4/gm STGNN s1 done in 2.4 min (val MAE 5.274)
+2026-12-31 07:46:25   spatial_gm_LSTM-LET_s0 done in 6.8 min (val 0.652)
+2026-12-31 07:46:55   spatial/gm MLP s1 done in 0.5 min (val MAE 7.249)
+2026-12-31 07:49:13   std4/gm LSTM s1 done in 4.6 min (val MAE 5.276)
+2026-12-31 07:49:19   spatial/gm STGNN s1 done in 2.4 min (val MAE 7.154)
+2026-12-31 07:50:07   spatial_gm_DeepHit_s1 done in 0.8 min (val 7.831)
+2026-12-31 07:50:48   std4_gm_DeepHit_s1 done in 1.6 min (val 6.122)
+2026-12-31 07:52:06   std4/gm StaticGNN s2 done in 1.3 min (val MAE 5.327)
+2026-12-31 07:53:27   std4/gm StaticGNN-noagg s2 done in 1.3 min (val MAE 5.310)
+2026-12-31 07:53:38   spatial_gm_KF-LSTM_s1 done in 3.5 min (val 7.047)
+2026-12-31 07:53:59   std4/gm MLP s2 done in 0.5 min (val MAE 5.326)
+2026-12-31 07:56:41   std4/gm STGNN s2 done in 2.7 min (val MAE 5.325)
+2026-12-31 08:01:40   std4/gm LSTM s2 done in 5.0 min (val MAE 5.259)
+2026-12-31 08:02:45   std4_gm_DeepHit_s2 done in 1.1 min (val 6.083)
+2026-12-31 08:02:45 === std4 / rwp: 18 neural runs + references ===
+2026-12-31 08:03:17   episodes std4/rwp generated in 32 s
+2026-12-31 08:03:22   spatial_gm_LSTM-LET_s1 done in 9.7 min (val 0.572)
+2026-12-31 08:03:52   spatial/gm MLP s2 done in 0.5 min (val MAE 7.239)
+2026-12-31 08:06:01   spatial/gm STGNN s2 done in 2.1 min (val MAE 7.087)
+2026-12-31 08:07:15   spatial_gm_DeepHit_s2 done in 1.2 min (val 7.944)
+2026-12-31 08:12:37   spatial_gm_KF-LSTM_s2 done in 5.4 min (val 7.049)
+2026-12-31 08:16:23   std4/rwp analytical done
+2026-12-31 08:17:35   std4/rwp GBT s0 done
+2026-12-31 08:18:45   std4/rwp GBT s1 done
+2026-12-31 08:19:49   std4/rwp GBT s2 done
+2026-12-31 08:22:27   spatial_gm_LSTM-LET_s2 done in 9.8 min (val 0.650)
+2026-12-31 08:22:27 === spatial / rwp: 15 neural runs ===
+2026-12-31 08:23:08   episodes spatial/rwp generated in 40 s
+2026-12-31 08:24:26   std4/rwp StaticGNN s0 done in 1.0 min (val MAE 5.673)
+2026-12-31 08:25:45   std4/rwp StaticGNN-noagg s0 done in 1.3 min (val MAE 5.674)
+2026-12-31 08:26:29   std4/rwp MLP s0 done in 0.7 min (val MAE 5.627)
+2026-12-31 08:28:42   std4/rwp STGNN s0 done in 2.2 min (val MAE 5.708)
+2026-12-31 08:33:45   std4/rwp LSTM s0 done in 5.1 min (val MAE 5.576)
+2026-12-31 08:34:41   std4_rwp_DeepHit_s0 done in 0.9 min (val 6.417)
+2026-12-31 08:35:53   std4/rwp StaticGNN s1 done in 1.2 min (val MAE 5.681)
+2026-12-31 08:37:01   std4/rwp StaticGNN-noagg s1 done in 1.1 min (val MAE 5.658)
+2026-12-31 08:37:14   spatial/rwp MLP s0 done in 0.5 min (val MAE 6.515)
+2026-12-31 08:37:42   std4/rwp MLP s1 done in 0.7 min (val MAE 5.602)
+2026-12-31 08:39:40   spatial/rwp STGNN s0 done in 2.4 min (val MAE 6.538)
+2026-12-31 08:40:10   std4/rwp STGNN s1 done in 2.5 min (val MAE 5.677)
+2026-12-31 08:41:40   spatial_rwp_DeepHit_s0 done in 2.0 min (val 7.433)
+2026-12-31 08:45:35   spatial_rwp_KF-LSTM_s0 done in 3.9 min (val 6.461)
+2026-12-31 08:45:35   std4/rwp LSTM s1 done in 5.4 min (val MAE 5.554)
+2026-12-31 08:47:13   std4_rwp_DeepHit_s1 done in 1.6 min (val 6.481)
+2026-12-31 08:48:23   std4/rwp StaticGNN s2 done in 1.2 min (val MAE 5.689)
+2026-12-31 08:49:27   std4/rwp StaticGNN-noagg s2 done in 1.1 min (val MAE 5.669)
+2026-12-31 08:50:04   std4/rwp MLP s2 done in 0.6 min (val MAE 5.643)
+2026-12-31 08:52:47   std4/rwp STGNN s2 done in 2.7 min (val MAE 5.620)
+2026-12-31 08:56:06   spatial_rwp_LSTM-LET_s0 done in 10.5 min (val 0.530)
+2026-12-31 08:56:36   spatial/rwp MLP s1 done in 0.5 min (val MAE 6.487)
+2026-12-31 08:58:35   std4/rwp LSTM s2 done in 5.8 min (val MAE 5.577)
+2026-12-31 08:59:01   spatial/rwp STGNN s1 done in 2.4 min (val MAE 6.464)
+2026-12-31 08:59:53   std4_rwp_DeepHit_s2 done in 1.3 min (val 6.508)
+2026-12-31 09:00:21   spatial_rwp_DeepHit_s1 done in 1.3 min (val 7.379)
+2026-12-31 09:04:15   spatial_rwp_KF-LSTM_s1 done in 3.9 min (val 6.390)
+2026-12-31 09:15:51   spatial_rwp_LSTM-LET_s1 done in 11.6 min (val 0.404)
+2026-12-31 09:16:23   spatial/rwp MLP s2 done in 0.5 min (val MAE 6.549)
+2026-12-31 09:18:33   spatial/rwp STGNN s2 done in 2.2 min (val MAE 6.568)
+2026-12-31 09:20:47   spatial_rwp_DeepHit_s2 done in 2.2 min (val 7.490)
+2026-12-31 09:27:17   spatial_rwp_KF-LSTM_s2 done in 6.5 min (val 6.537)
+2026-12-31 09:36:18   spatial_rwp_LSTM-LET_s2 done in 9.0 min (val 0.465)
+2026-12-31 09:36:22 run_v7 main | device cuda | out out_v7
+2026-12-31 09:36:22 === main / rpgm: 9 neural runs ===
+2026-12-31 09:36:59   episodes main/rpgm generated in 37 s
+2026-12-31 09:50:54   main_rpgm_DeepHit_s0 done in 1.0 min (val 11.836)
+2026-12-31 09:55:13   main_rpgm_KF-LSTM_s0 done in 4.3 min (val 12.768)
+2026-12-31 10:01:22   main_rpgm_LSTM-LET_s0 done in 6.1 min (val 0.985)
+2026-12-31 10:02:12   main_rpgm_DeepHit_s1 done in 0.8 min (val 11.223)
+2026-12-31 10:08:21   main_rpgm_KF-LSTM_s1 done in 6.1 min (val 13.202)
+2026-12-31 10:17:05   main_rpgm_LSTM-LET_s1 done in 8.7 min (val 0.841)
+2026-12-31 10:18:00   main_rpgm_DeepHit_s2 done in 0.9 min (val 11.630)
+2026-12-31 10:21:10   main_rpgm_KF-LSTM_s2 done in 3.2 min (val 12.979)
+2026-12-31 10:32:51   main_rpgm_LSTM-LET_s2 done in 11.7 min (val 0.943)
+2026-12-31 10:32:51 === main / gm: 9 neural runs ===
+2026-12-31 10:33:23   episodes main/gm generated in 32 s
+2026-12-31 10:47:34   main_gm_DeepHit_s0 done in 1.3 min (val 7.157)
+2026-12-31 10:51:27   main_gm_KF-LSTM_s0 done in 3.9 min (val 6.272)
+2026-12-31 10:57:51   main_gm_LSTM-LET_s0 done in 6.4 min (val 0.697)
+2026-12-31 10:59:04   main_gm_DeepHit_s1 done in 1.2 min (val 7.159)
+2026-12-31 11:02:35   main_gm_KF-LSTM_s1 done in 3.5 min (val 6.298)
+2026-12-31 11:10:49   main_gm_LSTM-LET_s1 done in 8.2 min (val 0.750)
+2026-12-31 11:11:51   main_gm_DeepHit_s2 done in 1.0 min (val 7.205)
+2026-12-31 11:17:57   main_gm_KF-LSTM_s2 done in 6.1 min (val 6.312)
+2026-12-31 11:27:17   main_gm_LSTM-LET_s2 done in 9.3 min (val 0.613)
+2026-12-31 11:27:17 === main / rwp: 9 neural runs ===
+2026-12-31 11:27:49   episodes main/rwp generated in 31 s
+2026-12-31 11:41:51   main_rwp_DeepHit_s0 done in 1.1 min (val 6.632)
+2026-12-31 11:46:30   main_rwp_KF-LSTM_s0 done in 4.6 min (val 5.670)
+2026-12-31 11:56:17   main_rwp_LSTM-LET_s0 done in 9.8 min (val 0.558)
+2026-12-31 11:57:31   main_rwp_DeepHit_s1 done in 1.2 min (val 6.625)
+2026-12-31 12:02:33   main_rwp_KF-LSTM_s1 done in 5.0 min (val 5.664)
+2026-12-31 12:14:11   main_rwp_LSTM-LET_s1 done in 11.6 min (val 0.457)
+2026-12-31 12:15:21   main_rwp_DeepHit_s2 done in 1.2 min (val 6.654)
+2026-12-31 12:20:00   main_rwp_KF-LSTM_s2 done in 4.7 min (val 5.660)
+2026-12-31 12:30:53   main_rwp_LSTM-LET_s2 done in 10.9 min (val 0.520)
+2026-12-31 12:33:32 run_v7 pack | device cuda | out out_v7
